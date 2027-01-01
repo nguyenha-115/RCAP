@@ -1,2 +1,4 @@
 md/
 *.pdf
+output/
+**/__pycache__/

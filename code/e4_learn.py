@@ -42,7 +42,7 @@ if __name__=='__main__':
     if which=='garnet':
         for s in range(20):
             P,R,U=gen.garnet(10,3,4,seed=1000+s);O.append(go(P,R,U,[30,100,300,1000,3000,10000],5,'garnet',s));o=O[-1]
-            print(s,'tau %.3f OPT_TS %.4f OPT_st %.4f'%(o['tau'],o['OPT'],o['OPTst']),round(time.time()-t),flush=True);json.dump(O,open('../data/r_garnet.json','w'))
+            print(s,'tau %.3f OPT_TS %.4f OPT_st %.4f'%(o['tau'],o['OPT'],o['OPTst']),round(time.time()-t),flush=True);json.dump(O,open(gen.output('KB2','r_garnet.json'),'w'))
     else:
-        P,R,U=gen.machine(8);O.append(go(P,R,U,[30,100,300,1000,3000,10000],20,'machine',0));json.dump(O,open('../data/r_machine.json','w'));o=O[0]
+        P,R,U=gen.machine(8);O.append(go(P,R,U,[30,100,300,1000,3000,10000],20,'machine',0));json.dump(O,open(gen.output('KB2','r_machine.json'),'w'));o=O[0]
         print('machine tau %.3f OPT_TS %.4f OPT_st %.4f'%(o['tau'],o['OPT'],o['OPTst']),round(time.time()-t))

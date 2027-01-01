@@ -36,4 +36,5 @@ for name,nb in GR.items():
             if o.x.sum()>=k-1e-7: b=max(b,-o.fun/1e3)
         Vk.append(float((Phi(k/n,s)-b)*6*n/(ds*s)))
     hard[name]=dict(n=n,alpha=al,cost=Vk);print(name,'alpha',al,np.round(Vk,2),round(time.time()-t),flush=True)
-out['hard']=hard;json.dump(out,open('../data/r_misc.json','w'))
+out['hard']=hard;
+for kb,ks in dict(KB4=('adv','hard'),KB5=('span',),KB6=('val',)).items(): json.dump({k:out[k] for k in ks},open(gen.output(kb,'r_misc.json'),'w'))

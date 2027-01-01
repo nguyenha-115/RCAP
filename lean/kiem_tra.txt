@@ -1,0 +1,239 @@
+KIỂM TRA MÁY CÁC CHỨNG MINH LEAN
+Thời điểm: 2026-12-29 16:27
+
+$ lean --version
+Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+ [{"url": "https://github.com/leanprover-community/mathlib4",
+   "rev": "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf",
+   "inputRev": "v4.37.1",
+
+$ sha256sum <các tệp nguồn>
+e599f3e7a102f4427a61dd35d4b1807c6cfbdf46eec8798e270cd45b6b95c773  lakefile.toml
+8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205  lean-toolchain
+52fe2e6e16908f1035fb107bc3c4504a710df434fb3edb90ac4ce74163aae931  lake-manifest.json
+bded1bb3aba08e6ec7bae40ae3a734992e5e9019353c6b8812fba9a60a55248d  RCAMDP.lean
+161ddb99eb348c0c3ce4523d6ad78b442f655faa650d440ec4bde647e6add81e  KiemTra.lean
+9b01fddd91323cdaf069e5b046ea58973e10b3720e9df9f28b83ebb7860457f7  RCAMDP/Ball.lean
+55097a04bf5420ed4528dbd49d1cdcfb4cde3033ddb9bdb87c5a2fa2b066ae6b  RCAMDP/Bellman.lean
+f8eff94a54748a98fb6933e83988464e75f5065b55e4b1d02af52ea294742a61  RCAMDP/Defs.lean
+5a1246f066b63cceb212525b0f9340c3d615712cb11c3c864e99af404d933c2c  RCAMDP/Lemma1.lean
+223c66c2af7da38c81433da9836dec474bb66403076beeba27936ee474441faa  RCAMDP/Main.lean
+a8ce473d509842457a90cf5794f41c7c0e048d44e37e700262586b7b4d9c188c  RCAMDP/Prop11.lean
+468845c4348470600861114337a05d862a89060b2914247d66b4de802b1f18fa  RCAMDP/Prop17.lean
+888d34150ba79ae0ccc0f98a4aeb05152dce9495af56bdd2116837951f42daa4  RCAMDP/Theorem10.lean
+99e2ff365911ff4273b08695fe74063c7df0bf6b7e3d2858e40a08faab90234b  RCAMDP/Value.lean
+
+$ grep sorry|admit|axiom|native_decide|unsafe|implemented_by|extern|skipKernelTC (mã nguồn)
+(không có dòng nào)
+
+$ rm -rf .lake/build && lake build
+[Lược bớt cho dễ đọc: chạy với -v nên bản đầy đủ có 22359 dòng. Ở đây chỉ giữ các dòng 'Built' (mọi mô-đun thật sự
+ được biên dịch trong lần này) và dòng kết quả. Phần bỏ: các dòng Ran/Replayed của mathlib dựng sẵn, lệnh trace, và
+ cảnh báo 'designed for use with the module system' (chỉ là gợi ý về kiểu import).]
+⚠ [3290/3294] Built RCAMDP.Defs (29s)
+⚠ [3292/3322] Built RCAMDP.Ball (9.8s)
+⚠ [3590/3598] Built RCAMDP.Bellman (9.6s)
+⚠ [3592/3598] Built RCAMDP.Value (10s)
+⚠ [3594/3600] Built RCAMDP.Lemma1 (6.5s)
+⚠ [3596/3622] Built RCAMDP.Theorem10 (15s)
+⚠ [4091/4099] Built RCAMDP.Prop11 (64s)
+⚠ [4093/4099] Built RCAMDP.Prop17 (24s)
+⚠ [4095/4099] Built RCAMDP.Main (7.4s)
+⚠ [4097/4099] Built RCAMDP (5.7s)
+Build completed successfully (4099 jobs).
+(lake build: mã thoát 0)
+
+$ lake env lean KiemTra.lean
+@bo_de_1 : ∀ {S : Type u_1} {A : Type u_2} [inst : Fintype S] [inst_1 : Fintype A] [Nonempty S] [Nonempty A]
+  {P : S → A → S → ℝ},
+  IsKernel P →
+    ∀ {σ : ℝ},
+      0 < σ →
+        σ ≤ 1 →
+          ∀ {π : S → A → ℝ},
+            IsStationary π →
+              ∀ {c : S → A → ℝ},
+                (∀ (s : S) (a : A), 0 ≤ c s a ∧ c s a ≤ 1) →
+                  (∀ (h h' : S → ℝ),
+                      (sp fun s => LPi P σ c π h s - LPi P σ c π h' s) ≤ (1 - σ) * sp fun s => h s - h' s) ∧
+                    ∃ g h,
+                      (∀ (s : S), g + h s = LPi P σ c π h s) ∧
+                        (∀ (g' : ℝ) (h' : S → ℝ),
+                            (∀ (s : S), g' + h' s = LPi P σ c π h' s) → g' = g ∧ ∃ k, ∀ (s : S), h' s = h s + k) ∧
+                          sp h ≤ 1 / σ ∧
+                            (∀ (v : S → ℝ) (s : S),
+                                Filter.Tendsto (fun n => 1 / ↑n * (LPi P σ c π)^[n] v s) Filter.atTop (nhds g)) ∧
+                              ∀ (s : S), Jat P σ c (stat π) s = g
+@bo_de_1_toi_uu : ∀ {S : Type u_1} {A : Type u_2} [inst : Fintype S] [inst_1 : Fintype A] [Nonempty S] [Nonempty A]
+  {P : S → A → S → ℝ},
+  IsKernel P →
+    ∀ {σ : ℝ},
+      0 < σ →
+        σ ≤ 1 →
+          ∀ (c : S → A → ℝ),
+            (∀ (h h' : S → ℝ), (sp fun s => LOpt P σ c h s - LOpt P σ c h' s) ≤ (1 - σ) * sp fun s => h s - h' s) ∧
+              (∃ h, (∀ (s : S), gstar P σ c + h s = ⨆ a, c s a + worst σ (P s a) h) ∧ sp h ≤ rng c / σ) ∧
+                (∀ (g' : ℝ) (h' : S → ℝ), (∀ (s : S), g' + h' s = ⨆ a, c s a + worst σ (P s a) h') → g' = gstar P σ c) ∧
+                  IsGreatest {x | ∃ π, IsPolicy π ∧ x = J P σ c π} (gstar P σ c)
+@dinh_ly_10a_can_tren : ∀ {S : Type u_1} {A : Type u_2} [inst : Fintype S] [inst_1 : Fintype A] [Nonempty S]
+  [Nonempty A] {P : S → A → S → ℝ},
+  IsKernel P →
+    ∀ {σ : ℝ},
+      0 < σ →
+        σ ≤ 1 →
+          ∀ (r u : S → A → ℝ) {π : Policy S A},
+            IsPolicy π →
+              ∀ {l : ℝ},
+                0 ≤ l →
+                  (J P σ r π + l * J P σ u π ≤ gstar P σ fun s a => r s a + l * u s a) ∧
+                    ∀ τ ≤ J P σ u π, J P σ r π ≤ (gstar P σ fun s a => r s a + l * u s a) - l * τ
+@dinh_ly_10 : ∀ {S : Type u_1} {A : Type u_2} [inst : Fintype S] [inst_1 : Fintype A] [Nonempty S] [Nonempty A]
+  {P : S → A → S → ℝ},
+  IsKernel P →
+    ∀ {σ : ℝ},
+      0 < σ →
+        σ ≤ 1 →
+          ∀ {r u : S → A → ℝ},
+            (∀ (s : S) (a : A), 0 ≤ r s a ∧ r s a ≤ 1) →
+              (∀ (s : S) (a : A), 0 ≤ u s a ∧ u s a ≤ 1) →
+                ∀ {τ : ℝ},
+                  (∃ w, IsStationary w ∧ τ ≤ gainPi P σ u w) →
+                    (IsLUB {x | ∃ π, IsPolicy π ∧ τ ≤ J P σ u π ∧ x = J P σ r π} (rhoStar P σ r u τ) ∧
+                        OPT P σ r u τ = rhoStar P σ r u τ) ∧
+                      ∀ (V : ℝ),
+                        0 < V →
+                          (∃ π, IsDebtPolicy P σ r u V τ π) ∧
+                            ∀ (π : Policy S A),
+                              IsDebtPolicy P σ r u V τ π →
+                                (τ ≤ J P σ u π ∧ OPT P σ r u τ - 1 / V * (1 / 2 + 1 / σ) ≤ J P σ r π) ∧
+                                  ∀ (Q : Adversary S A),
+                                    IsAdversary P σ Q →
+                                      ∀ (n : ℕ),
+                                        0 < n → ∀ (s : S), τ - 1 / ↑n * total u π Q n [] s ≤ 4 * √((V + 1 / σ) / ↑n)
+@dinh_ly_10b_huu_han : ∀ {S : Type u_1} {A : Type u_2} [inst : Fintype S] [inst_1 : Fintype A] [Nonempty S] [Nonempty A]
+  {P : S → A → S → ℝ},
+  IsKernel P →
+    ∀ {σ : ℝ},
+      0 < σ →
+        σ ≤ 1 →
+          ∀ {r u : S → A → ℝ},
+            (∀ (s : S) (a : A), 0 ≤ r s a ∧ r s a ≤ 1) →
+              (∀ (s : S) (a : A), 0 ≤ u s a ∧ u s a ≤ 1) →
+                ∀ {τ : ℝ},
+                  (∃ w, IsStationary w ∧ τ ≤ gainPi P σ u w) →
+                    ∀ {V : ℝ},
+                      0 < V →
+                        ∀ {π : Policy S A},
+                          IsDebtPolicy P σ r u V τ π →
+                            ∀ {Q : Adversary S A},
+                              IsAdversary P σ Q →
+                                ∀ (n : ℕ) (s : S),
+                                  1 / 2 * expect π Q (fun hist x => debt τ u hist ^ 2) n [] s +
+                                        V * (↑n * rhoStar P σ r u τ - total r π Q n [] s) ≤
+                                      ↑n * (1 / 2 + 1 / σ) + (V + expect π Q (fun hist x => debt τ u hist) n [] s) / σ ∧
+                                    ↑n * (rhoStar P σ r u τ - 1 / V * (1 / 2 + 1 / σ)) - (1 / σ + 1 / (2 * σ ^ 2 * V)) ≤
+                                        total r π Q n [] s ∧
+                                      ↑n * τ - (2 / σ + √(↑n * (2 * (V + 1 / 2 + 1 / σ)) + 2 * V / σ)) ≤
+                                        total u π Q n [] s
+@menh_de_11a : ∀ {S : Type u_1} {A : Type u_2} [inst : Fintype S] [inst_1 : Fintype A] [Nonempty S] [Nonempty A]
+  {P : S → A → S → ℝ},
+  IsKernel P →
+    ∀ {σ : ℝ},
+      0 < σ →
+        σ ≤ 1 →
+          ∀ {u : S → A → ℝ},
+            (∀ (s : S) (a : A), 0 ≤ u s a ∧ u s a ≤ 1) →
+              ∀ {τ B : ℝ},
+                1 ≤ B →
+                  ∀ {w : S → A → ℝ},
+                    IsStationary w →
+                      ∀ {π : Policy S A},
+                        IsPolicy π →
+                          (∀ (hist : Hist S A) (s : S), B ≤ debt τ u hist → π hist s = w s) →
+                            (τ ≤ gainPi P σ u w → τ ≤ J P σ u π) ∧
+                              ∀ (κ : ℝ),
+                                0 < κ →
+                                  τ + κ ≤ gainPi P σ u w →
+                                    ∀ (Q : Adversary S A),
+                                      IsAdversary P σ Q →
+                                        ∀ (n : ℕ) (s : S),
+                                          expect π Q (fun hist x => debt τ u hist) n [] s ≤
+                                              B + (1 + 1 / σ) +
+                                                (1 + 1 / σ) ^ 2 / κ * Real.log (1 + 3.6 * (1 + 1 / σ) ^ 2 / κ ^ 2) ∧
+                                            ↑n * τ - total u π Q n [] s ≤
+                                              B + (1 + 1 / σ) +
+                                                (1 + 1 / σ) ^ 2 / κ * Real.log (1 + 3.6 * (1 + 1 / σ) ^ 2 / κ ^ 2)
+@prop17a : ∀ {S : Type u_1} {A : Type u_2} [inst : Fintype S] [inst_1 : Fintype A] [Nonempty S] [Nonempty A]
+  {P : S → A → S → ℝ} {σ : ℝ} {r u : S → A → ℝ} {τ : ℝ},
+  IsKernel P →
+    0 < σ →
+      σ ≤ 1 →
+        (∀ (s : S) (a : A), 0 ≤ r s a ∧ r s a ≤ 1) →
+          (∀ (s : S) (a : A), 0 ≤ u s a ∧ u s a ≤ 1) →
+            ∀ {π : Policy S A},
+              IsPolicy π →
+                τ ≤ J P σ u π →
+                  0 ≤ OPT P σ r u τ - J P σ r π ∧
+                    OPT P σ r u τ - J P σ r π = rhoStar P σ r u τ - J P σ r π ∧
+                      ∀ (l : ℝ),
+                        0 ≤ l → OPT P σ r u τ - J P σ r π ≤ (gstar P σ fun s a => r s a + l * u s a) - l * τ - J P σ r π
+@prop17b : ∀ {S : Type u_1} {A : Type u_2} [inst : Fintype S] [inst_1 : Fintype A] [Nonempty S] [Nonempty A]
+  {P : S → A → S → ℝ} {σ : ℝ} {r u : S → A → ℝ} {τ : ℝ},
+  IsKernel P →
+    0 < σ →
+      σ ≤ 1 →
+        ∀ {w : S → A → ℝ},
+          IsStationary w →
+            ∀ {l : ℝ},
+              0 ≤ l →
+                (gainPi P σ (fun s a => r s a + l * u s a) w = gstar P σ fun s a => r s a + l * u s a) →
+                  ∀ {W : S → A → S → ℝ},
+                    (∀ (s : S) (a : A), W s a ∈ Ball σ (P s a)) →
+                      ∀ (s : S),
+                        Filter.Tendsto (fun n => 1 / ↑n * total r (stat w) (fun x => W) n [] s) Filter.atTop
+                            (nhds (gainPi P σ r w)) →
+                          Filter.Tendsto (fun n => 1 / ↑n * total u (stat w) (fun x => W) n [] s) Filter.atTop
+                              (nhds (gainPi P σ u w)) →
+                            τ ≤ gainPi P σ u w →
+                              l * (gainPi P σ u w - τ) = 0 → IsGreatest (feasibleValues P σ r u τ) (J P σ r (stat w))
+@prop17b_bias : ∀ {S : Type u_1} {A : Type u_2} [inst : Fintype S] [inst_1 : Fintype A] [Nonempty S] [Nonempty A]
+  {P : S → A → S → ℝ} {σ : ℝ} {r u : S → A → ℝ} {τ : ℝ},
+  IsKernel P →
+    0 < σ →
+      σ ≤ 1 →
+        ∀ {w : S → A → ℝ},
+          IsStationary w →
+            ∀ {l : ℝ},
+              0 ≤ l →
+                (gainPi P σ (fun s a => r s a + l * u s a) w = gstar P σ fun s a => r s a + l * u s a) →
+                  ∀ {gr gu : ℝ} {hr hu : S → ℝ},
+                    IsSolPi P σ r w gr hr →
+                      IsSolPi P σ u w gu hu →
+                        ∀ {W : S → A → S → ℝ},
+                          (∀ (s : S) (a : A), W s a ∈ Ball σ (P s a)) →
+                            (∀ (s : S) (a : A), ∑ t, W s a t * hr t = worst σ (P s a) hr) →
+                              (∀ (s : S) (a : A), ∑ t, W s a t * hu t = worst σ (P s a) hu) →
+                                τ ≤ gu → l * (gu - τ) = 0 → IsGreatest (feasibleValues P σ r u τ) (J P σ r (stat w))
+'RCAMDP.bo_de_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.bo_de_1_toi_uu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.dinh_ly_10a_can_tren' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.dinh_ly_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.dinh_ly_10b_huu_han' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.menh_de_11a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.prop17a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.prop17b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.prop17b_bias' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.OPTfixed_eq_rhoStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.J_eq_iInf_Jat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.exists_worst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.worst_eq_min_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.exists_worstTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.worstTotal_markov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.total_eq_sum_expect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.A6a_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.A6c' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.feasible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.gstar_isGreatest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.rhoStar_eq_sInf_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RCAMDP.dual_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+(mã thoát 0)

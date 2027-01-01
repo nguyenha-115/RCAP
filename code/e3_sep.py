@@ -40,4 +40,4 @@ if __name__=='__main__':
             for N in NS:
                 Z=np.array([one(n,sg,N,sd,mode) for sd in range(40)]);out.append(dict(mode=mode,sg=sg,n=n,N=N,m=Z.mean(0).tolist(),s=(Z.std(0)/np.sqrt(40)).tolist()))
             print(mode,round(sg,4),n,'pareto',[round(o['m'][0]*1e3,2) for o in out[-9:]],round(time.time()-t),flush=True)
-    json.dump(out,open('../data/r_sep.json','w'))
+    json.dump(out,open(gen.output('KB3','r_sep.json'),'w'))

@@ -1,7 +1,7 @@
 import json,numpy as np
 NS=[30,100,300,1000,3000,10000]
 def table(f):
-    O=json.load(open('../data/'+f+'.json'));T={}
+    O=json.load(open('../output/KB2/'+f+'.json'));T={}
     for m in ['relaxed','strict','strict-th','nonrob','rob-unc']:
         T[m]=dict(gap=[],gse=[],viol=[],vse=[],pv=[],ok=[])
         for N in NS:

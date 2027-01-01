@@ -27,4 +27,4 @@ for seed,sg in [(12,.2),(23,.1)]:
     sub=np.random.default_rng(0).choice(len(gr),6000,replace=False)
     out[f'{seed}']=dict(sg=sg,tau=tau,st=best[k],ts=float(np.dot(w,gr[ix])),mix=[[gr[i],gu[i]] for i in ix],w=list(w),dp=dp,
         cloud=np.c_[gu[sub],gr[sub]].round(5).tolist(),hull=np.c_[gu[H],gr[H]].tolist(),pareto=np.c_[gu[o],best][::50].tolist())
-json.dump(out,open('../data/r_ts.json','w'))
+json.dump(out,open(gen.output('KB4','r_ts.json'),'w'))

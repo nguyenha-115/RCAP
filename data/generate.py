@@ -18,7 +18,7 @@ Ví dụ:
   python generate.py crs --N 100 300 --reps 20        # tự chọn cỡ mẫu và số seed
   python generate.py crs --N                          # chỉ môi trường, không lấy mẫu
   python generate.py queue --L 50
-  python generate.py garnet --S 20 --A 15             # 20 MDP, seed 0..19
+  python generate.py garnet --S 20 --A 15             # 20 MDP, seed 20..39 như trong bộ chuẩn
   python generate.py garnet --S 10 --A 3 --b 4 --seed 1000 --utility conflict    # Garnet của e4_learn.py
   python generate.py lb --n 32 --sigma 0.0625
 """
@@ -31,6 +31,13 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+OUTPUT = os.path.join(HERE, '..', 'output')
+
+
+def output(kb, name):
+    """Đường dẫn tệp kết quả của một kịch bản trong md/thuc_nghiem.md: ../output/<kb>/<name>; tạo thư mục nếu chưa có."""
+    os.makedirs(os.path.join(OUTPUT, kb), exist_ok=True)
+    return os.path.join(OUTPUT, kb, name)
 
 
 # ---------------------------------------------------------------------------
@@ -341,16 +348,17 @@ def make(kind, seed=0, **a):
     return to_dense(S, A, rows), R, U
 
 
-# Toàn bộ bộ chuẩn: tên tệp -> (loại, số bài, tham số)
+# Toàn bộ bộ chuẩn: tên tệp -> (loại, seed của bài đầu tiên, số bài, tham số).
+# Hai cỡ Garnet phải khác seed: cùng 300 cặp (s,a) nên cùng seed thì r và u trùng nhau.
 SUITE = {
-    'crs': ('crs', 1, {}),
-    'queue_L5': ('queue', 1, dict(L=5)),
-    'queue_L20': ('queue', 1, dict(L=20)),
-    'streaming': ('streaming', 1, {}),
-    'replacement': ('replacement', 1, {}),
-    'garnet_S15A20': ('garnet', 20, dict(S=15, A=20, b=5, utility='uniform')),
-    'garnet_S20A15': ('garnet', 20, dict(S=20, A=15, b=5, utility='uniform')),
-    **{k: (k, 1, {}) for k in COLOSSEUM},
+    'crs': ('crs', 0, 1, {}),
+    'queue_L5': ('queue', 0, 1, dict(L=5)),
+    'queue_L20': ('queue', 0, 1, dict(L=20)),
+    'streaming': ('streaming', 0, 1, {}),
+    'replacement': ('replacement', 0, 1, {}),
+    'garnet_S15A20': ('garnet', 0, 20, dict(S=15, A=20, b=5, utility='uniform')),
+    'garnet_S20A15': ('garnet', 20, 20, dict(S=20, A=15, b=5, utility='uniform')),
+    **{k: (k, 0, 1, {}) for k in COLOSSEUM},
 }
 
 
@@ -378,8 +386,8 @@ def build(kind, seed, count, a, Ns=(), reps=1):
         data['tau'] = data['u_opt'][..., None] + data['level'] * (data['u_max'] - data['u_opt'])[..., None]
     if kind == 'queue':
         data['tau_goc'] = np.array(QUEUE_TAU)
-    for N in Ns:        # seed [bài, N, lần lặp], giống e4_learn.py
-        data[f'Phat_N{N}'] = np.stack([[sample_dense(e[0], N, np.random.default_rng([i, N, k])) for k in range(reps)]
+    for N in Ns:        # seed [seed của bài, N, lần lặp]
+        data[f'Phat_N{N}'] = np.stack([[sample_dense(e[0], N, np.random.default_rng([seed + i, N, k])) for k in range(reps)]
                                        for i, e in enumerate(envs)])
     data['meta'] = np.array(json.dumps(dict(kind=kind, seed=seed, count=count, N=list(Ns), reps=reps, **a)))
     return data
@@ -406,7 +414,7 @@ def main(argv=None):
                        else 'tệp .npz; mặc định là data/<tên>.npz cạnh script này')
         p.add_argument('--force', action='store_true', help='cho phép ghi đè tệp đã có')
     for k, c in (('garnet', 20), ('multichain', 1), ('lb', 1), *((k, 1) for k in COLOSSEUM)):
-        par[k].add_argument('--seed', type=int, default=0, help='seed của bài đầu tiên')
+        par[k].add_argument('--seed', type=int, help='seed của bài đầu tiên (mặc định như trong bộ chuẩn, nếu không có thì 0)')
         par[k].add_argument('--count', type=int, default=c, help='số bài, dùng seed, seed+1, ... (mặc định %(default)s)')
     for k, S in (('garnet', 15), ('machine', 8), ('multichain', 6)):
         par[k].add_argument('--S', type=int, default=S, help='số trạng thái (mặc định %(default)s)')
@@ -423,7 +431,9 @@ def main(argv=None):
         par[k].add_argument('--sigma', type=float, default=1 / 16)
     a = vars(ap.parse_args(argv))
     kind, Ns, reps, out, force = (a.pop(k) for k in ('kind', 'N', 'reps', 'out', 'force'))
-    seed, count = a.pop('seed', 0), a.pop('count', 1)
+    seed, count = a.pop('seed', None), a.pop('count', 1)
+    if seed is None:
+        seed = next((j[1] for j in SUITE.values() if j[0] == kind and j[3] == a), 0)
     if count < 1 or reps < 1 or any(N < 1 for N in Ns or ()):
         ap.error('--count, --reps và --N phải >= 1')
     if kind == 'queue' and a['L'] < 1:
@@ -439,7 +449,7 @@ def main(argv=None):
     if kind in COLOSSEUM and missing:
         ap.error(f'thiếu {COLOSSEUM_NPZ}; tạo bằng source/export_colosseum.py')
     if kind == 'all':
-        jobs = {os.path.join(out or os.path.join(HERE, 'data'), k + '.npz'): (j[0], 0, *j[1:]) for k, j in SUITE.items()
+        jobs = {os.path.join(out or os.path.join(HERE, 'data'), k + '.npz'): j for k, j in SUITE.items()
                 if not (missing and k in COLOSSEUM)}
         if missing:
             print(f'BỎ QUA {", ".join(COLOSSEUM)}: thiếu {COLOSSEUM_NPZ} (tạo bằng source/export_colosseum.py)', file=sys.stderr)
